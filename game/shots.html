@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Karang Ledger shot</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #071018; }
+  canvas { display: block; }
+  #log { position: fixed; left: 0; top: 0; color: #ffb0b0; font: 12px monospace; white-space: pre-wrap; margin: 0; }
+</style>
+</head>
+<body>
+<canvas id="shot" width="1280" height="720"></canvas>
+<pre id="log"></pre>
+<script>
+  window.addEventListener('error', (event) => {
+    document.getElementById('log').textContent += `${event.message} @ ${event.filename}:${event.lineno}\n`;
+    document.title = 'shot-error';
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    document.getElementById('log').textContent += `promise: ${event.reason && event.reason.stack ? event.reason.stack : event.reason}\n`;
+    document.title = 'shot-error';
+  });
+</script>
+<script type="module">
+  import { drawShot } from './src/shots.js';
+  const params = new URLSearchParams(location.search);
+  const name = params.get('shot') ?? 'cover';
+  const time = Number(params.get('t') ?? 1.4);
+  const canvas = document.getElementById('shot');
+  drawShot(canvas.getContext('2d'), name, canvas.width, canvas.height, time);
+  document.title = 'shot-ready';
+</script>
+</body>
+</html>

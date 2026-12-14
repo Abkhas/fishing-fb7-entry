@@ -1,0 +1,14 @@
+{
+  "name": "karang-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KARANG LEDGER: a reef fishing game where every cast moves the tide clock and every catch is a sell / hold / release decision.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "serve": "node serve.ts",
+    "build": "node main.ts",
+    "counts": "node tools/audit-counts.mjs"
+  }
+}
