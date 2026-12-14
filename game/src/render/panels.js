@@ -45,6 +45,28 @@ export function drawMarket(ctx, state, t, w, h) {
   if (rows.length > maxRows) text(ctx, `+ ${rows.length - maxRows} more rows`, leftX + 20 * s, listTop + maxRows * rowH, { size: 9 * s, color: TONE.faint });
 
   const sum = rows.reduce((total, entry) => total + entry.cents, 0);
+
+  // Where the day's money came from, one line per kind: the same rows, grouped, so the
+  // panel's empty space still adds up to the same total.
+  if (maxRows - rows.length >= 6) {
+    const groups = new Map();
+    for (const entry of rows) {
+      const group = groups.get(entry.kind) ?? { count: 0, cents: 0 };
+      group.count += 1;
+      group.cents += entry.cents;
+      groups.set(entry.kind, group);
+    }
+    const names = { sale: 'SALES', order: 'ORDERS', dilemma: 'DILEMMAS', rival: 'RIVAL BONUS', boss: 'BOSSES' };
+    const groupY = listTop + rows.length * rowH + 26 * s;
+    text(ctx, 'WHERE IT CAME FROM', leftX + 20 * s, groupY, { size: 8.5 * s, color: TONE.gold, letterSpacing: 1.4 });
+    [...groups.entries()].forEach(([kind, group], index) => {
+      const y = groupY + 20 * s + index * 18 * s;
+      text(ctx, `${names[kind] ?? kind.toUpperCase()} · ${group.count} ${group.count === 1 ? 'row' : 'rows'}`, leftX + 20 * s, y, { size: 9.6 * s, color: TONE.dim });
+      text(ctx, money(group.cents), leftX + leftW - 20 * s, y, { size: 9.6 * s, align: 'right', family: 'ui-monospace, monospace', color: kind === 'rival' ? TONE.coral : TONE.teal });
+    });
+    const grouped = [...groups.values()].reduce((total, group) => total + group.cents, 0);
+    text(ctx, grouped === sum ? `${rows.length} rows · every kind adds to ${money(sum)}` : `check: kinds add to ${money(grouped)}`, leftX + 20 * s, groupY + 20 * s + groups.size * 18 * s + 8 * s, { size: 9 * s, color: grouped === sum ? TONE.good : TONE.bad });
+  }
   const totalY = top + leftH - 58 * s;
   ctx.strokeStyle = 'rgba(240,200,140,0.35)';
   ctx.beginPath();
